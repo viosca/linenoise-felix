@@ -1760,3 +1760,12 @@ int linenoiseHistoryLoad(const char *filename) {
     fclose(fp);
     return 0;
 }
+/* --- Added API to expose internal history --- */
+int linenoiseHistoryGetCount(void) {
+    return history_len;
+}
+
+char *linenoiseHistoryGet(int index) {
+    if (index < 0 || index >= history_len) return NULL;
+    return history[index];
+}
