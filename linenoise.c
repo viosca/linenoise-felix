@@ -1342,8 +1342,18 @@ char *linenoiseEditFeed(struct linenoiseState *l) {
 
     switch(c) {
     case ENTER:    /* enter */
+#if 0 // FIXME: Prevent double free of history pointer.
         history_len--;
         free(history[history_len]);
+#else
+        if (history_len > 0) {
+            history_len--;
+            if (history[history_len] != NULL) {
+                free(history[history_len]);
+                history[history_len] = NULL;
+            }
+        }
+#endif
         if (mlmode) linenoiseEditMoveEnd(l);
         if (hintsCallback) {
             /* Force a refresh without hints to leave the previous
@@ -1366,8 +1376,18 @@ char *linenoiseEditFeed(struct linenoiseState *l) {
         if (l->len > 0) {
             linenoiseEditDelete(l);
         } else {
+#if 0 // FIXME: Prevent double free of history pointer.
             history_len--;
             free(history[history_len]);
+#else
+            if (history_len > 0) {
+                history_len--;
+                if (history[history_len] != NULL) {
+                    free(history[history_len]);
+                    history[history_len] = NULL;
+                }
+            }
+#endif
             errno = ENOENT;
             return NULL;
         }
