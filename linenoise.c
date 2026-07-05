@@ -1535,7 +1535,7 @@ void linenoiseEditStop(struct linenoiseState *l) {
  * and return the buffer. */
 static char *linenoiseBlockingEdit(int stdin_fd, int stdout_fd, char *buf, size_t buflen, const char *prompt)
 {
-    struct linenoiseState l;
+    static struct linenoiseState l __attribute__((aligned(16)));
 
     /* Editing without a buffer is invalid. */
     if (buflen == 0) {
@@ -1619,8 +1619,17 @@ static char *linenoiseNoTTY(void) {
  * for a blacklist of stupid terminals, and later either calls the line
  * editing function or uses dummy fgets() so that you will be able to type
  * something even in the most desperate of the conditions. */
+#define LINENOISE_USE_STATIC_BUFF
+#ifdef LINENOISE_USE_STATIC_BUFF
+char g_linenoise_buff[LINENOISE_MAX_LINE] __attribute__((aligned(16)));
+#endif
+
 char *linenoise(const char *prompt) {
-    char buf[LINENOISE_MAX_LINE];
+#ifdef LINENOISE_USE_STATIC_BUFF
+    char *buf = g_linenoise_buff;
+#else
+    char buf[LINENOISE_MAX_LINE] = {0};
+#endif
 
     if (!isatty(STDIN_FILENO) && !getenv("LINENOISE_ASSUME_TTY")) {
         /* Not a tty: read from file / pipe. In this mode we don't want any
